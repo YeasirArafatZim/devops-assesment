@@ -73,6 +73,7 @@ fi
 
 LOG_LEVEL="${LOG_LEVEL:-info}"
 APP_ENV="${APP_ENV:-production}"
+CLOUDWATCH_LOG_GROUP="${CLOUDWATCH_LOG_GROUP:-}"
 
 # shellcheck disable=SC2016
 REMOTE_SCRIPT=$(cat <<EOS
@@ -87,12 +88,23 @@ APP_ENV='${APP_ENV}'
 SMOKE_RETRIES='${SMOKE_RETRIES}'
 SMOKE_INTERVAL_SEC='${SMOKE_INTERVAL_SEC}'
 AWS_REGION='${AWS_REGION}'
+CLOUDWATCH_LOG_GROUP='${CLOUDWATCH_LOG_GROUP}'
 
 run_container() {
   local image="\$1"
+  local -a log_opts=()
   docker stop "\${CONTAINER_NAME}" 2>/dev/null || true
   docker rm "\${CONTAINER_NAME}" 2>/dev/null || true
   docker pull "\${image}"
+  if [[ -n "\${CLOUDWATCH_LOG_GROUP}" ]]; then
+    log_opts=(
+      --log-driver=awslogs
+      --log-opt "awslogs-region=\${AWS_REGION}"
+      --log-opt "awslogs-group=\${CLOUDWATCH_LOG_GROUP}"
+      --log-opt "awslogs-stream=ec2/\${CONTAINER_NAME}"
+      --log-opt awslogs-create-group=false
+    )
+  fi
   docker run -d \\
     --name "\${CONTAINER_NAME}" \\
     --restart unless-stopped \\
@@ -105,6 +117,7 @@ run_container() {
     --cpus 0.50 \\
     --memory 256m \\
     --security-opt no-new-privileges:true \\
+    "\${log_opts[@]}" \\
   "\${image}"
 }
 

@@ -107,6 +107,7 @@ jobs:
           AWS_REGION: ${{ vars.AWS_REGION }}
           EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
           APP_ENV: ${{ vars.APP_ENV }}
+          CLOUDWATCH_LOG_GROUP: ${{ vars.CLOUDWATCH_LOG_GROUP }}
         run: |
           chmod +x .github/scripts/deploy.sh
           .github/scripts/deploy.sh --image "${{ needs.build-and-push.outputs.image_uri }}"

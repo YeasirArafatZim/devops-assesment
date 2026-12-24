@@ -1,0 +1,6 @@
+environment         = "staging"
+aws_region          = "us-east-1"
+github_repository   = "YOUR_GITHUB_USER/devops-assesment"
+allowed_ingress_cidr = "0.0.0.0/0"
+app_image_tag       = ""
+# After the first image push to ECR, set e.g. app_image_tag = "1.0.0" and re-apply, or deploy via CD only.

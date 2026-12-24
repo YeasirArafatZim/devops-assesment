@@ -3,3 +3,17 @@ dist/
 .env
 coverage/
 health_log.txt
+
+# Terraform
+**/.terraform/
+terraform.tfstate
+terraform.tfstate.*
+*.tfvars
+!*.tfvars.example
+terraform/backend-config/*.hcl
+!terraform/backend-config/*.hcl.example
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json

@@ -5,7 +5,7 @@ This repository uses two workflows:
 | Workflow | File                                                      | Trigger        |
 | -------- | --------------------------------------------------------- | -------------- |
 | **CI**   | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | Pull requests  |
-| **CD**   | [`.github/workflows/cd.yml`](../.github/workflows/cd.yml) | Push to `main` |
+| **CD**   | [`.github/workflows/cd.yml`](../.github/workflows/cd.yml) | Push to `master` |
 
 ## CI (pull requests)
 
@@ -28,7 +28,7 @@ On push to `master`:
    - `${version}-${shortSha}` (e.g. `1.0.0-a1b2c3d`)
 4. If `EC2_INSTANCE_ID` is set, **SSM deploy** runs [`.github/scripts/deploy.sh`](../.github/scripts/deploy.sh): pull image, replace container, smoke test `/health`, **rollback** to the previous tag on failure.
 
-Until Step 3 (Terraform) provisions EC2, leave `EC2_INSTANCE_ID` unset: CD will still push images to ECR.
+Provision AWS with [`docs/terraform.md`](terraform.md), then set GitHub variables from `terraform output`. Until `EC2_INSTANCE_ID` is set, CD still pushes images to ECR only.
 
 ## GitHub configuration
 
@@ -46,13 +46,14 @@ Until Step 3 (Terraform) provisions EC2, leave `EC2_INSTANCE_ID` unset: CD will 
 | `ECR_REGISTRY`    | Yes      | `{account_id}.dkr.ecr.{region}.amazonaws.com`                          |
 | `ECR_REPOSITORY`  | Yes      | ECR repository name (e.g. `devops-assessment-api`)                     |
 | `EC2_INSTANCE_ID` | No       | EC2 instance ID for SSM deploy (after Step 3)                          |
-| `APP_ENV`         | No       | Passed to the container on EC2 (default `production` in deploy script) |
+| `APP_ENV`                | No       | Passed to the container on EC2 (default `production` in deploy script) |
+| `CLOUDWATCH_LOG_GROUP`   | No       | From `terraform output cloudwatch_log_group`; enables awslogs on CD deploy |
 
 Configure under **Settings → Secrets and variables → Actions**.
 
-### IAM for GitHub OIDC (Step 3 Terraform)
+### IAM for GitHub OIDC
 
-Create (or reuse) an IAM OIDC provider for `token.actions.githubusercontent.com` and a role trusted by your repository, for example:
+Terraform in [`terraform/`](../terraform/) creates the OIDC provider (optional if it already exists), ECR repository, EC2 instance profile, and GitHub Actions role. Reference trust policy shape:
 
 ```json
 {
