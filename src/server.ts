@@ -2,6 +2,8 @@ import app from "./app.js";
 import { config } from "./config/index.js";
 import { logger } from "./utils/logger.js";
 
+const SHUTDOWN_TIMEOUT_MS = 8000;
+
 const server = app.listen(config.port, () => {
   logger.info(
     {
@@ -25,8 +27,8 @@ function gracefulShutdown(signal: string) {
   const forceShutdown = setTimeout(() => {
     logger.error("Shutdown timeout exceeded; closing connections");
     server.closeAllConnections();
-    process.exitCode = 1;
-  }, 10000);
+    process.exit(1);
+  }, SHUTDOWN_TIMEOUT_MS);
 
   forceShutdown.unref();
 
@@ -35,11 +37,11 @@ function gracefulShutdown(signal: string) {
 
     if (error) {
       logger.error({ err: error }, "Error during server shutdown");
-      process.exitCode = 1;
-      return;
+      process.exit(1);
     }
 
     logger.info("Application server stopped gracefully");
+    process.exit(0);
   });
 }
 

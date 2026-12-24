@@ -2,8 +2,13 @@ node_modules
 dist
 coverage
 .git
+.github
 .env
 .env.*
+!.env.example
 npm-debug.log
-Dockerfile
-docker-compose.yml
+docker-compose*.yml
+tests
+*.md
+.vscode
+.idea
