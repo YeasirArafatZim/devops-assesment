@@ -1,0 +1,10 @@
+[Unit]
+Description=DevOps assessment host health check
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/devops-assesment/scripts/system_health.sh
+WorkingDirectory=/opt/devops-assesment
+StandardOutput=journal
+StandardError=journal

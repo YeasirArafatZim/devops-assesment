@@ -3,6 +3,7 @@ dist/
 .env
 coverage/
 health_log.txt
+k8s/secret.local.env
 
 # Terraform
 **/.terraform/

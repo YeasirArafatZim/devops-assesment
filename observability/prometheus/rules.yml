@@ -1,0 +1,52 @@
+groups:
+  - name: devops-assessment
+    rules:
+      - alert: AppInstanceDown
+        expr: up{job="app"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Application metrics target is down
+          description: Prometheus cannot scrape app:8080 for 2 minutes (pod or container likely failed).
+
+      - alert: HighHttpErrorRate
+        expr: |
+          (
+            sum(rate(http_errors_total{status_code=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total[5m])), 0.01)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: HTTP error rate above 5%
+          description: More than 5% of requests are errors over 5 minutes; investigate logs and upstream dependencies.
+
+      - alert: HostDiskUsageHigh
+        expr: |
+          (
+            1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}
+              / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}
+          ) * 100 > 80
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: Host disk usage above 80%
+          description: A mounted filesystem has exceeded 80% utilization for 10 minutes; risk of write failures.
+
+      - alert: ContainerMemoryNearLimit
+        expr: |
+          (
+            container_memory_usage_bytes{name=~".+"}
+            /
+            clamp_min(container_spec_memory_limit_bytes{name=~".+"}, 1)
+          ) > 0.9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Container memory above 90% of limit
+          description: A container is within 10% of its cgroup memory limit for 5 minutes; risk of OOM kill.
